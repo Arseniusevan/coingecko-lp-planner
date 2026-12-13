@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LP Position Planner — Solana pools, powered by CoinGecko</title>
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>LP Position Planner <span class="sub">Raydium · Orca · Meteora on Solana</span></h1>
+    <p class="tagline">Compare pools for a pair, estimate fee income vs impermanent loss — from real CoinGecko data.</p>
+    <div class="badges">
+      <span id="badge-mode" class="badge">checking data source…</span>
+      <span id="badge-key" class="badge">…</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="controls card">
+    <div class="row">
+      <label>Pair
+        <select id="pair-select"></select>
+      </label>
+      <label>Position size (USD)
+        <input id="position-input" type="number" min="10" step="10" value="1000">
+      </label>
+      <label>Horizon (days)
+        <select id="days-select">
+          <option value="7">7 days</option>
+          <option value="14">14 days</option>
+          <option value="30" selected>30 days</option>
+          <option value="90">90 days</option>
+        </select>
+      </label>
+      <button id="refresh-btn" type="button">Refresh data</button>
+    </div>
+    <p id="pools-note" class="note"></p>
+  </section>
+
+  <section class="card">
+    <h2>Top pools <span id="pools-pair" class="muted"></span></h2>
+    <div class="table-wrap">
+      <table id="pools-table">
+        <thead>
+          <tr>
+            <th>#</th><th>Pool</th><th>DEX</th><th>Price</th><th>TVL</th>
+            <th>Vol 24h</th><th>Fee tier</th><th>Est. APR</th><th>24h Δ</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="pools-body"><tr><td colspan="10">Loading pools…</td></tr></tbody>
+      </table>
+    </div>
+    <p class="note">APR = (24h volume × fee tier ÷ TVL) × 365. Assumes volume stays at the last-24h level. Fee tiers marked “assumed” are per-DEX defaults (see Methodology).</p>
+  </section>
+
+  <section id="detail" class="card hidden">
+    <h2 id="detail-title">Pool detail</h2>
+    <div class="grid">
+      <div>
+        <h3>Price history <span id="chart-source" class="muted"></span></h3>
+        <canvas id="chart" width="640" height="260"></canvas>
+        <h3>Recent trades <span id="trades-note" class="muted"></span></h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Time (UTC)</th><th>Side</th><th>Volume (USD)</th><th>Tx</th></tr></thead>
+            <tbody id="trades-body"><tr><td colspan="4">—</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <h3>Your estimate</h3>
+        <div id="estimate" class="estimate">Select a pool to see its estimate.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Methodology &amp; honesty notes</h2>
+    <ul class="method">
+      <li><strong>Pool data (TVL, volume, price):</strong> live from the CoinGecko Onchain API when the server has an API key; otherwise clearly labeled SAMPLE data. The badge at the top always shows which one you are looking at.</li>
+      <li><strong>Fee income:</strong> 24h volume × fee tier × (your position ÷ TVL) × days. Assumes volume stays constant — real volume moves daily.</li>
+      <li><strong>Impermanent loss:</strong> computed from the <em>real</em> price-ratio move of the two tokens over your horizon (CoinGecko price history), using IL = 2√r ÷ (1+r) − 1. It is the loss vs simply holding the tokens.</li>
+      <li><strong>Fee tiers:</strong> CoinGecko reports a fee for some pools; where it does not, we use per-DEX defaults (Raydium 0.25%, Orca 0.30%, Meteora 0.25%) and label them “assumed”.</li>
+      <li><strong>Not modeled:</strong> gas, price impact of your own trade, concentrated-liquidity ranges (this assumes a full-range position). Estimates are not financial advice.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <p>Built for the CoinGecko “Long Tail: Trading &amp; Financial Markets” track — Superteam Earn Solana hackathon. Data: CoinGecko API. Solana pools only.</p>
+  </footer>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
